@@ -4,6 +4,18 @@ Unified HTTP & database benchmark comparing **19 runtimes/frameworks across 4 st
 
 **Live results page:** https://bench.avin.my.id (GitHub Pages)
 
+## Latest Rust Results (2026-12-02, Azure `Standard_D4as_v6` 4 vCPU)
+
+| Runtime | Total Requests | Throughput | Failed | Avg Latency | p95 Latency | Heavy Compute (avg) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Rust Actix-web** | **1,291,184** | **6,411 req/s** | 0.00% | 125.0 ms | 295.4 ms | **1,324 ms** |
+| **Rust Axum** | 1,271,903 | 6,305 req/s | 0.00% | **120.2 ms** | **274.0 ms** | 1,540 ms |
+| **Rust Loco** | 1,269,315 | 6,292 req/s | 0.00% | 123.2 ms | 311.6 ms | 1,512 ms |
+| **Rust Rocket** | 1,247,648 | 6,177 req/s | 0.00% | 125.3 ms | 298.9 ms | 1,483 ms |
+| **Laravel Rust** | 1,147,293 | 5,696 req/s | 0.00% | 156.0 ms | 400.9 ms | 1,504 ms |
+
+*For reference on the same VM: Bun 6,288 req/s (8,652 ms heavy), Go Fiber 6,170 req/s (2,830 ms heavy), Laravel PHP FrankenPHP 771 req/s (30,065 ms heavy).*
+
 Unifies:
 - `fpm-vs-swoole-vs-franken` — Laravel 12 on PHP-FPM, Swoole, FrankenPHP
 - `go-framework-bench` — Go `net/http`, Chi, Gin, Echo, Fiber

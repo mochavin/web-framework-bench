@@ -1,0 +1,51 @@
+{
+  "metrics": {
+    "http_reqs": {
+      "values": {
+        "count": 1269315.0,
+        "rate": 6291.704020512049
+      }
+    },
+    "http_req_failed": {
+      "values": {
+        "rate": 0.0
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "values": {
+        "avg": 123.16704500009004,
+        "p(95)": 311.6176189000004
+      }
+    },
+    "health_duration": {
+      "values": {
+        "avg": 123.56847510382208,
+        "p(95)": 309.784181
+      }
+    },
+    "list_posts_duration": {
+      "values": {
+        "avg": 7.705708372635207,
+        "p(95)": 41.5849334
+      }
+    },
+    "single_post_duration": {
+      "values": {
+        "avg": 121.96534817217257,
+        "p(95)": 253.5982891
+      }
+    },
+    "create_post_duration": {
+      "values": {
+        "avg": 12.103387588608765,
+        "p(95)": 52.39287200000003
+      }
+    },
+    "heavy_duration": {
+      "values": {
+        "avg": 1511.5514838474182,
+        "p(95)": 1971.59868625
+      }
+    }
+  }
+}
