@@ -1,0 +1,23 @@
+# Local runtime env & generated benchmark outputs
+.env
+results/
+benchmark-report.html
+
+# PHP / Laravel
+stacks/php/vendor/
+stacks/php/node_modules/
+stacks/php/storage/logs/*.log
+stacks/php/storage/framework/cache/data/*
+stacks/php/storage/framework/sessions/*
+stacks/php/storage/framework/views/*.php
+stacks/php/.env
+
+# JS
+stacks/js/node_modules/
+
+# Rust
+stacks/rust/target/
+
+# OS / Editor
+.DS_Store
+*.swp
