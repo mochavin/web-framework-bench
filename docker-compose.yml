@@ -213,7 +213,15 @@ services:
     profiles: [rust, all]
     build: { context: ./stacks/rust, args: { FRAMEWORK: laravel } }
     ports: ["8045:8000"]
-    environment: { <<: *db_env, APP_RUNTIME: laravel-rust, APP_HOST: 0.0.0.0, APP_PORT: 8000, PORT: 8000 }
+    environment:
+      <<: *db_env
+      APP_RUNTIME: laravel-rust
+      HOST: 0.0.0.0
+      PORT: 8000
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
 
   # ──────────────────────────────────────────────────────────
   # k6 Load Tester (run on demand)
