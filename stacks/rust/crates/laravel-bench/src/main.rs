@@ -1,3 +1,4 @@
+use axum::extract::Path;
 use bench_common::{
     heavy, invalid_json_body, list_body, not_found_body, post_body, server_error_body, validate,
     AppState, PostInput,
@@ -30,7 +31,7 @@ async fn list_posts() -> impl IntoResponse {
     }
 }
 
-async fn single_post(id: String) -> impl IntoResponse {
+async fn single_post(Path(id): Path<String>) -> impl IntoResponse {
     let Ok(post_id) = id.parse::<i64>() else {
         return (StatusCode::NOT_FOUND, Json(not_found_body()));
     };
