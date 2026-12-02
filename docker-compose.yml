@@ -216,6 +216,10 @@ services:
     environment:
       <<: *db_env
       APP_RUNTIME: laravel-rust
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://app-laravel-rust:8000
+      TRUSTED_HOSTS: "app-laravel-rust,localhost,127.0.0.1"
       HOST: 0.0.0.0
       PORT: 8000
       SERVER_HOST: 0.0.0.0
