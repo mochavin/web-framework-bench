@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = [
+    "common",
+    "crates/axum-bench",
+    "crates/actix-bench",
+    "crates/rocket-bench",
+    "crates/loco-bench",
+    "crates/laravel-bench",
+]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = true

@@ -1,0 +1,20 @@
+logger:
+  enable: false
+  pretty_backtrace: false
+  level: error
+  format: compact
+
+server:
+  binding: 0.0.0.0
+  port: 8000
+  host: http://localhost
+  middlewares:
+    logger:
+      enable: false
+    fallback:
+      enable: false
+    compression:
+      enable: false
+
+workers:
+  mode: ForegroundBlocking
