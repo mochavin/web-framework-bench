@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Framework Benchmark — PHP, Go, JS &amp; Rust</title>
+<meta name="description" content="Unified HTTP benchmark comparing Laravel (PHP), Go, JavaScript runtimes, and Rust frameworks (including Laravel Rust) on the same 5-endpoint API, PostgreSQL schema, and k6 load test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb; --surface: #fcfcfb; --surface-2: #f1f3f8; --fg: #0b0b0b; --muted: #52514e;
+  --line: #e3e7ef; --accent: #2a78d6; --accent-soft: #e6f0fc; --good: #0a7a0a;
+  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.06);
+  --c-rust: #d9480f; --c-laravel: #ff2d20; --c-go: #00add8; --c-node: #1baf7a; --c-deno: #2a78d6; --c-bun: #eb6834; --c-php: #777bb4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --fg: #f0efec; --muted: #c3c2b7;
+    --line: #2e2e2b; --accent: #3987e5; --accent-soft: rgba(57,135,229,.14); --good: #34c759; --shadow: none;
+    --c-rust: #f76707; --c-laravel: #ff4f42; --c-go: #29c3e8; --c-node: #199e70; --c-deno: #3987e5; --c-bun: #e06c3e; --c-php: #9b9fd9;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --fg: #f0efec; --muted: #c3c2b7;
+  --line: #2e2e2b; --accent: #3987e5; --accent-soft: rgba(57,135,229,.14); --good: #34c759; --shadow: none;
+  --c-rust: #f76707; --c-laravel: #ff4f42; --c-go: #29c3e8; --c-node: #199e70; --c-deno: #3987e5; --c-bun: #e06c3e; --c-php: #9b9fd9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 Inter, system-ui, sans-serif; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .86em; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+
+header { padding: 52px 0 24px; }
+.eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; font-weight: 500; }
+h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 16px 0 12px; letter-spacing: -.02em; font-weight: 800; }
+h1 span { color: var(--accent); }
+.lede { color: var(--muted); font-size: 17px; max-width: 780px; margin: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-weight: 500; font-size: 14px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.btn svg { width: 16px; height: 16px; }
+
+section { margin: 36px 0; }
+h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat .k { color: var(--muted); font-size: 13px; font-weight: 500; }
+.stat .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
+.stat .n { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.stack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stack-card h3 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.stack-card .big { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.stack-card .unit { font-size: 12px; color: var(--muted); font-weight: 500; }
+.stack-card .meta-line { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.pending-pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.chart-head h3 { margin: 0; font-size: 16px; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px Inter, sans-serif; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.chart { position: relative; height: 420px; }
+.chart.tall { height: 460px; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; font-size: 12.5px; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+td.best { color: var(--good); font-weight: 700; }
+tr.group td { background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 12px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--c); }
+.p95 { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.meta table td:first-child { color: var(--muted); }
+.meta table td { text-align: left; white-space: normal; }
+ul.notes { margin: 0; padding-left: 18px; color: var(--muted); } ul.notes li { margin: 6px 0; }
+footer { color: var(--muted); font-size: 13px; padding: 28px 0 48px; border-top: 1px solid var(--line); margin-top: 48px; }
+
+@media (max-width: 960px) {
+  .stats, .stack-grid { grid-template-columns: repeat(2, 1fr); }
+  .meta { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .stats, .stack-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="date-chip"></span>
+    <h1>Web Framework Benchmark: <span>PHP, Go, JS &amp; Rust</span></h1>
+    <p class="lede">One unified 5-endpoint API, one PostgreSQL 16 schema, and one k6 load test across Laravel (PHP), Go HTTP frameworks, JavaScript runtimes, and Rust frameworks including <strong>Laravel Rust</strong>.</p>
+    <div class="links">
+      <a class="btn" href="https://github.com/mochavin/web-framework-bench">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+        Source on GitHub</a>
+      <a class="btn" href="https://github.com/mochavin/web-framework-bench/tree/main/benchmarks">Raw k6 summaries</a>
+      <button class="btn" id="theme-toggle" type="button">Toggle theme</button>
+    </div>
+  </header>
+
+  <section><div class="stats" id="stats"></div></section>
+
+  <section>
+    <h2>Stacks</h2>
+    <p class="sub">Best throughput per stack across all five k6 scenarios combined.</p>
+    <div class="stack-grid" id="stack-cards"></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="chart-head">
+        <h3>Throughput (requests per second)</h3>
+        <div class="seg" id="stack-filter" role="group" aria-label="Filter by stack">
+          <button aria-pressed="true" data-v="all">All stacks</button>
+          <button aria-pressed="false" data-v="rust">Rust</button>
+          <button aria-pressed="false" data-v="go">Go</button>
+          <button aria-pressed="false" data-v="js">JS</button>
+          <button aria-pressed="false" data-v="php">PHP</button>
+        </div>
+      </div>
+      <div class="chart"><canvas id="rps-chart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="chart-head">
+        <h3>Latency per scenario <span class="p95">(ms, log scale)</span></h3>
+        <div class="controls">
+          <div class="seg" id="lat-metric" role="group" aria-label="Latency metric">
+            <button aria-pressed="true" data-v="avg">Average</button>
+            <button aria-pressed="false" data-v="p95">p95</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart tall"><canvas id="lat-chart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Overall Leaderboard</h2>
+    <p class="sub">Sorted by throughput within each stack. Latency counts successful responses only (<code>expected_response:true</code>).</p>
+    <div class="card table-wrap"><table id="overall-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Per-Scenario Latency</h2>
+    <p class="sub">Average latency (ms) with p95 below. Green marks the fastest runtime in each scenario.</p>
+    <div class="card table-wrap"><table id="scen-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Methodology &amp; Test Machine</h2>
+    <div class="meta">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px">k6 Scenarios</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Scenario</th><th>Endpoint</th><th>VUs</th><th>Duration</th></tr>
+          <tr><td>Health check</td><td><code>GET /api/health</code></td><td>5000</td><td>30s</td></tr>
+          <tr><td>List 20 posts</td><td><code>GET /api/posts</code></td><td>1000→500→1000→0</td><td>60s</td></tr>
+          <tr><td>Single post</td><td><code>GET /api/posts/{id}</code></td><td>3000</td><td>30s</td></tr>
+          <tr><td>Create post</td><td><code>POST /api/posts</code></td><td>2000</td><td>30s</td></tr>
+          <tr><td>Heavy compute</td><td><code>GET /api/heavy</code></td><td>2000</td><td>30s</td></tr>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px">Test Machine</h3>
+        <table>
+          <tr><td>Host</td><td>Azure <code>Standard_D4as_v6</code> (4 vCPU AMD EPYC 9V74, 15.6 GiB RAM)</td></tr>
+          <tr><td>OS &amp; Docker</td><td>Ubuntu 24.04.5 LTS · Docker Compose v2</td></tr>
+          <tr><td>Database</td><td>PostgreSQL 16 (alpine), 50 pool connections per app</td></tr>
+          <tr><td>Load generator</td><td>k6 v2.3.0 on the same VM, 10 s cooldown between runs</td></tr>
+          <tr><td>Fairness</td><td><code>nofile=65535</code>, no request logging, <code>posts</code> reset to 100 rows before each run</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Generated by <code>python3 report/build.py</code> · <a href="https://github.com/mochavin/web-framework-bench">mochavin/web-framework-bench</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+const D = /*DATA*/null;
+const SC = D.scenarios;
+const STACK_META = {
+  rust: { name: 'Rust', hue: 'rust', desc: 'Axum, Actix-web, Rocket, Loco, Laravel Rust' },
+  go:   { name: 'Go',   hue: 'go',   desc: 'net/http, Chi, Gin, Echo, Fiber' },
+  js:   { name: 'JavaScript', hue: 'bun', desc: 'Node.js, Deno, Bun (1 & multi-worker)' },
+  php:  { name: 'PHP / Laravel', hue: 'php', desc: 'PHP-FPM, Swoole, FrankenPHP' },
+};
+const ALL = ['rust', 'go', 'js', 'php'].flatMap((s) => D.stacks[s] || []);
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ms = (v) => v >= 100 ? fmt(v) : fmt(v, 1);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--c-${name}`).trim();
+const top = (rows) => rows.length ? rows.reduce((a, b) => (b.rps > a.rps ? b : a)) : null;
+
+$('date-chip').textContent = `Run ${D.date} · Azure D4as_v6 · 4 vCPU`;
+$('theme-toggle').onclick = () => {
+  const cur = document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  renderCharts();
+};
+
+const best = top(ALL);
+const lowestAvg = ALL.reduce((a, b) => (b.avg < a.avg ? b : a));
+const hIdx = SC.findIndex((s) => s.key === 'heavy_compute');
+const bestHeavy = ALL.reduce((a, b) => (b.scenAvg[hIdx] < a.scenAvg[hIdx] ? b : a));
+
+$('stats').innerHTML = [
+  { k: 'Highest throughput', v: `${fmt(best.rps)} req/s`, n: best.label },
+  { k: 'Lowest avg latency', v: `${ms(lowestAvg.avg)} ms`, n: lowestAvg.label },
+  { k: 'Fastest heavy compute', v: `${ms(bestHeavy.scenAvg[hIdx])} ms`, n: bestHeavy.label },
+  { k: 'Runtimes benchmarked', v: `${ALL.length}`, n: `across ${['rust','go','js','php'].filter((s) => (D.stacks[s]||[]).length).length} stacks` },
+].map((s) => `<div class="card stat"><div class="k">${esc(s.k)}</div><div class="v">${s.v}</div><div class="n">${esc(s.n)}</div></div>`).join('');
+
+$('stack-cards').innerHTML = ['rust', 'go', 'js', 'php'].map((s) => {
+  const rows = D.stacks[s] || [];
+  const meta = STACK_META[s];
+  const winner = top(rows);
+  if (!winner) {
+    return `<div class="card stack-card">
+      <h3><span class="dot" style="--c:var(--c-${meta.hue})"></span>${meta.name}</h3>
+      <span class="pending-pill">Ready to benchmark</span>
+      <div class="meta-line">${esc(meta.desc)}</div>
+      <div class="meta-line">Run <code>bash run-bench.sh ${s}</code></div>
+    </div>`;
+  }
+  return `<div class="card stack-card">
+    <h3><span class="dot" style="--c:var(--c-${meta.hue})"></span>${meta.name}</h3>
+    <div class="big">${fmt(winner.rps)} <span class="unit">req/s</span></div>
+    <div class="meta-line">Best: <strong>${esc(winner.label)}</strong> (${rows.length} tested)</div>
+    <div class="meta-line">Avg ${ms(winner.avg)} ms · p95 ${ms(winner.p95)} ms</div>
+  </div>`;
+}).join('');
+
+let activeStack = 'all';
+let latMetric = 'avg';
+let rpsChart, latChart;
+
+function filteredRows() {
+  const rows = activeStack === 'all' ? ALL : (D.stacks[activeStack] || []);
+  return [...rows].sort((a, b) => b.rps - a.rps);
+}
+
+function renderCharts() {
+  const rows = filteredRows();
+  const textCol = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+  const gridCol = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+
+  if (rpsChart) rpsChart.destroy();
+  rpsChart = new Chart($('rps-chart'), {
+    type: 'bar',
+    data: {
+      labels: rows.map((r) => r.label),
+      datasets: [{
+        data: rows.map((r) => Math.round(r.rps)),
+        backgroundColor: rows.map((r) => css(r.hue)),
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridCol }, ticks: { color: textCol } },
+        y: { grid: { display: false }, ticks: { color: textCol } },
+      },
+    },
+  });
+
+  if (latChart) latChart.destroy();
+  const chartRows = rows.slice(0, 8);
+  latChart = new Chart($('lat-chart'), {
+    type: 'bar',
+    data: {
+      labels: SC.map((s) => `${s.label} (${s.vus} VUs)`),
+      datasets: chartRows.map((r) => ({
+        label: r.label,
+        data: (latMetric === 'avg' ? r.scenAvg : r.scenP95).map((v) => Math.max(v, 0.1)),
+        backgroundColor: css(r.hue),
+        borderRadius: 4,
+      })),
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: textCol } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textCol } },
+        y: { type: 'logarithmic', grid: { color: gridCol }, ticks: { color: textCol } },
+      },
+    },
+  });
+}
+
+function renderTables() {
+  const groups = ['rust', 'go', 'js', 'php']
+    .map((s) => ({ s, rows: [...(D.stacks[s] || [])].sort((a, b) => b.rps - a.rps) }))
+    .filter((g) => g.rows.length);
+
+  $('overall-table').innerHTML = `<thead><tr>
+    <th>Runtime</th><th>Total Requests</th><th>Throughput</th><th>Failed</th><th>Avg Latency</th><th>p95 Latency</th>
+  </tr></thead><tbody>${groups.map(({ s, rows }) => `
+    <tr class="group"><td colspan="6">${STACK_META[s].name}</td></tr>
+    ${rows.map((r) => `<tr>
+      <td><span class="dot" style="--c:var(--c-${r.hue})"></span><strong>${esc(r.label)}</strong> <span class="p95">${esc(r.detail)}</span></td>
+      <td class="mono">${fmt(r.reqs)}</td>
+      <td class="mono${r === best ? ' best' : ''}">${fmt(r.rps)} req/s</td>
+      <td class="mono">${fmt(r.failed, 2)}%</td>
+      <td class="mono${r === lowestAvg ? ' best' : ''}">${ms(r.avg)} ms</td>
+      <td class="mono">${ms(r.p95)} ms</td>
+    </tr>`).join('')}`).join('')}</tbody>`;
+
+  const bestPerScen = SC.map((_, i) => Math.min(...ALL.map((r) => r.scenAvg[i])));
+  $('scen-table').innerHTML = `<thead><tr>
+    <th>Runtime</th>${SC.map((s) => `<th>${esc(s.label)}<br><span class="p95">${esc(s.vus)} VUs</span></th>`).join('')}
+  </tr></thead><tbody>${groups.map(({ s, rows }) => `
+    <tr class="group"><td colspan="${SC.length + 1}">${STACK_META[s].name}</td></tr>
+    ${rows.map((r) => `<tr>
+      <td><span class="dot" style="--c:var(--c-${r.hue})"></span>${esc(r.label)}</td>
+      ${SC.map((_, i) => `<td class="mono${r.scenAvg[i] === bestPerScen[i] ? ' best' : ''}">${ms(r.scenAvg[i])} ms<br><span class="p95">p95 ${ms(r.scenP95[i])}</span></td>`).join('')}
+    </tr>`).join('')}`).join('')}</tbody>`;
+}
+
+document.querySelectorAll('#stack-filter button').forEach((btn) => {
+  btn.onclick = () => {
+    activeStack = btn.dataset.v;
+    document.querySelectorAll('#stack-filter button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    renderCharts();
+  };
+});
+document.querySelectorAll('#lat-metric button').forEach((btn) => {
+  btn.onclick = () => {
+    latMetric = btn.dataset.v;
+    document.querySelectorAll('#lat-metric button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    renderCharts();
+  };
+});
+
+renderCharts();
+renderTables();
+})();
+</script>
+</body>
+</html>
