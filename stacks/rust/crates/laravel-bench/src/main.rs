@@ -13,6 +13,12 @@ fn app_state() -> &'static Arc<AppState> {
     STATE.get().expect("AppState not initialized")
 }
 
+#[laravel::input]
+struct LaravelPostInput {
+    title: Option<String>,
+    body: Option<String>,
+}
+
 async fn health() -> impl IntoResponse {
     (StatusCode::OK, Json(app_state().health()))
 }
@@ -24,9 +30,8 @@ async fn list_posts() -> impl IntoResponse {
     }
 }
 
-async fn single_post(request: Request) -> impl IntoResponse {
-    let id_str = request.route_param("id").unwrap_or_default();
-    let Ok(post_id) = id_str.parse::<i64>() else {
+async fn single_post(id: String) -> impl IntoResponse {
+    let Ok(post_id) = id.parse::<i64>() else {
         return (StatusCode::NOT_FOUND, Json(not_found_body()));
     };
     match app_state().find_post(post_id).await {
@@ -37,8 +42,12 @@ async fn single_post(request: Request) -> impl IntoResponse {
 }
 
 async fn create_post(request: Request) -> impl IntoResponse {
-    let Ok(input) = request.json::<PostInput>().await else {
+    let Ok(parsed) = request.json::<LaravelPostInput>() else {
         return (StatusCode::BAD_REQUEST, Json(invalid_json_body()));
+    };
+    let input = PostInput {
+        title: parsed.title,
+        body: parsed.body,
     };
     if let Some(errs) = validate(&input) {
         return (StatusCode::UNPROCESSABLE_ENTITY, Json(errs));
