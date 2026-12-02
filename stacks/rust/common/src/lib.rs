@@ -169,10 +169,13 @@ async fn migrate(pool: &PgPool) -> Result<(), sqlx::Error> {
 
         if count == 0 {
             let now = Utc::now().naive_utc();
-            let mut rng = rand::rng();
-            for _ in 0..100 {
-                let title = sentence(&mut rng);
-                let body = paragraphs(&mut rng, 3);
+            let seeds: Vec<(String, String)> = {
+                let mut rng = rand::rng();
+                (0..100)
+                    .map(|_| (sentence(&mut rng), paragraphs(&mut rng, 3)))
+                    .collect()
+            };
+            for (title, body) in seeds {
                 sqlx::query(
                     "INSERT INTO posts (title, body, created_at, updated_at) \
                      VALUES ($1, $2, date_trunc('second', $3::timestamp), date_trunc('second', $3::timestamp))",
