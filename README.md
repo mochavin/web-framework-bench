@@ -1,8 +1,14 @@
 # Web Framework Benchmark: PHP (Laravel) vs Go vs JS vs Rust
 
-Unified HTTP & database benchmark comparing **19 runtimes/frameworks across 4 stacks** — all implementing the exact same 5-endpoint REST API, PostgreSQL 16 schema, validation rules, CPU workload, and [k6](https://k6.io/) load scenarios in Docker Compose.
+Unified HTTP & database benchmark comparing **20 runtimes/frameworks across 4 stacks** — all implementing the exact same 5-endpoint REST API, PostgreSQL 16 schema, validation rules, CPU workload, and [k6](https://k6.io/) load scenarios in Docker Compose.
 
 **Live results page:** https://bench.avin.my.id (GitHub Pages)
+
+## Latest Laravel Go Result (2026-12-03, Azure `Standard_D4as_v6` 4 vCPU)
+
+| Runtime | Total Requests | Throughput | Failed | Avg Latency | p95 Latency | Heavy Compute (avg) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Laravel Go** | 1,104,763 | 5,433 req/s | 0.00% | 163.9 ms | 337.3 ms | 2,928 ms |
 
 ## Latest Rust Results (2026-12-02, Azure `Standard_D4as_v6` 4 vCPU)
 
@@ -18,7 +24,7 @@ Unified HTTP & database benchmark comparing **19 runtimes/frameworks across 4 st
 
 Unifies:
 - `fpm-vs-swoole-vs-franken` — Laravel 12 on PHP-FPM, Swoole, FrankenPHP
-- `go-framework-bench` — Go `net/http`, Chi, Gin, Echo, Fiber
+- `go-framework-bench` — Go `net/http`, Chi, Gin, Echo, Fiber, and **Laravel Go (`laravel-go`)**
 - `js-runtime-bench` — Node.js, Deno, Bun (single-process & worker-per-CPU)
 - **NEW `stacks/rust/`** — Axum, Actix-web, Rocket, Loco, and **Laravel Rust (`laravel-rust`)**
 
@@ -34,6 +40,7 @@ Unifies:
 | **Go** | `go` | `gin` | 8023 | `gin-gonic/gin` (release mode, no logger) |
 | **Go** | `go` | `echo` | 8024 | `labstack/echo/v4` (no logger) |
 | **Go** | `go` | `fiber` | 8025 | `gofiber/fiber/v2` (fasthttp) |
+| **Go** | `go` | `laravel-go` | 8026 | Official Laravel for Go (`go.laravel.com` v0.1.1, Go 1.27) |
 | **JS** | `js` | `node` / `node-cluster` | 8031 / 8032 | Node.js `node:http` (1 process / 1 worker per CPU) |
 | **JS** | `js` | `deno` / `deno-parallel` | 8033 / 8034 | Deno `deno serve` (1 isolate / `--parallel`) |
 | **JS** | `js` | `bun` / `bun-reuseport` | 8035 / 8036 | Bun `Bun.serve` (1 process / `reusePort`) |
@@ -94,7 +101,7 @@ python3 report/build.py --in benchmarks/2026-11-07_azure-d4as-v6 --date 2026-11-
 ```
 ├── stacks/
 │   ├── php/          # Laravel 12 (FPM, Swoole, FrankenPHP)
-│   ├── go/           # Go (stdlib, chi, gin, echo, fiber)
+│   ├── go/           # Go (stdlib, chi, gin, echo, fiber, laravel-go)
 │   ├── js/           # JS (node, deno, bun + multi-worker)
 │   └── rust/         # Rust workspace (common + axum, actix, rocket, loco, laravel-rust)
 ├── k6/               # Shared k6 benchmark.js & smoke.js
