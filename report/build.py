@@ -28,6 +28,7 @@ RUNTIMES = {
         {"key": "gin", "label": "Go Gin", "detail": "Go 1.26 · gin-gonic/gin", "hue": "go", "multi": True},
         {"key": "echo", "label": "Go Echo", "detail": "Go 1.26 · labstack/echo v4", "hue": "go", "multi": True},
         {"key": "fiber", "label": "Go Fiber", "detail": "Go 1.26 · gofiber/fiber v2 (fasthttp)", "hue": "go", "multi": True},
+        {"key": "laravel-go", "label": "Laravel Go", "detail": "Go 1.27 · go.laravel.com v0.1.1", "hue": "laravel", "multi": True},
     ],
     "js": [
         {"key": "node", "label": "Node.js", "detail": "node:http · 1 process", "hue": "node", "multi": False},
