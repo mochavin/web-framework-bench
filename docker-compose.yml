@@ -95,7 +95,7 @@ services:
     environment: { <<: *php_env, APP_RUNTIME: frankenphp, OCTANE_SERVER: frankenphp }
 
   # ──────────────────────────────────────────────────────────
-  # Go Stack (profile: go, ports 8021-8025)
+  # Go Stack (profile: go, ports 8021-8026)
   # ──────────────────────────────────────────────────────────
   app-stdlib:
     <<: *app
@@ -131,6 +131,22 @@ services:
     build: { context: ./stacks/go, args: { FRAMEWORK: fiber } }
     ports: ["8025:8000"]
     environment: { <<: *db_env, APP_RUNTIME: fiber }
+
+  app-laravel-go:
+    <<: *app
+    profiles: [go, all]
+    build: { context: ./stacks/go, args: { FRAMEWORK: laravel } }
+    ports: ["8026:8000"]
+    environment:
+      <<: *db_env
+      APP_RUNTIME: laravel-go
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://app-laravel-go:8000
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      SERVER_MAX_CONNECTIONS: 0
+      LOG_CHANNEL: "null"
 
   # ──────────────────────────────────────────────────────────
   # JS Runtime Stack (profile: js, ports 8031-8036)

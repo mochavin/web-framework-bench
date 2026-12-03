@@ -1,5 +1,5 @@
 # One image per framework: docker build --build-arg FRAMEWORK=gin .
-FROM golang:1.26-alpine AS build
+FROM golang:1.27-alpine AS build
 ARG FRAMEWORK
 WORKDIR /src
 COPY go.mod go.sum ./
