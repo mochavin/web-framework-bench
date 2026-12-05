@@ -50,7 +50,7 @@ h1 span { color: var(--accent); }
 section { margin: 36px 0; }
 h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
 .sub { color: var(--muted); margin: 0 0 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .stat .k { color: var(--muted); font-size: 13px; font-weight: 500; }
@@ -84,18 +84,19 @@ tr.group td { background: var(--surface-2); color: var(--muted); font-size: 12px
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--c); }
 .p95 { color: var(--muted); font-size: 12.5px; font-weight: 400; }
 
-.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .meta table td:first-child { color: var(--muted); }
-.meta table td { text-align: left; white-space: normal; }
+.meta table td { text-align: left; white-space: normal; overflow-wrap: break-word; }
+.meta table code { overflow-wrap: anywhere; }
 ul.notes { margin: 0; padding-left: 18px; color: var(--muted); } ul.notes li { margin: 6px 0; }
 footer { color: var(--muted); font-size: 13px; padding: 28px 0 48px; border-top: 1px solid var(--line); margin-top: 48px; }
 
 @media (max-width: 960px) {
-  .stats, .stack-grid { grid-template-columns: repeat(2, 1fr); }
-  .meta { grid-template-columns: 1fr; }
+  .stats, .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meta { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .stats, .stack-grid { grid-template-columns: 1fr; }
+  .stats, .stack-grid { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -181,13 +182,13 @@ footer { color: var(--muted); font-size: 13px; padding: 28px 0 48px; border-top:
       </div>
       <div class="card">
         <h3 style="margin:0 0 8px;font-size:15px">Test Machine</h3>
-        <table>
+        <div class="table-wrap"><table>
           <tr><td>Host</td><td>Azure <code>Standard_D4as_v6</code> (4 vCPU AMD EPYC 9V74, 15.6 GiB RAM)</td></tr>
           <tr><td>OS &amp; Docker</td><td>Ubuntu 24.04.5 LTS · Docker Compose v2</td></tr>
           <tr><td>Database</td><td>PostgreSQL 16 (alpine), 50 pool connections per app</td></tr>
           <tr><td>Load generator</td><td>k6 v2.3.0 on the same VM, 10 s cooldown between runs</td></tr>
           <tr><td>Fairness</td><td><code>nofile=65535</code>, no request logging, <code>posts</code> reset to 100 rows before each run</td></tr>
-        </table>
+        </table></div>
       </div>
     </div>
   </section>
@@ -216,8 +217,9 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 const top = (rows) => rows.length ? rows.reduce((a, b) => (b.rps > a.rps ? b : a)) : null;
 
 $('date-chip').textContent = `Run ${D.date} · Azure D4as_v6 · 4 vCPU`;
+const prefersDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 $('theme-toggle').onclick = () => {
-  const cur = document.documentElement.dataset.theme;
+  const cur = document.documentElement.dataset.theme || (prefersDark() ? 'dark' : 'light');
   document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
   renderCharts();
 };
