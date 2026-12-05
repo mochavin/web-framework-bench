@@ -216,8 +216,9 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 const top = (rows) => rows.length ? rows.reduce((a, b) => (b.rps > a.rps ? b : a)) : null;
 
 $('date-chip').textContent = `Run ${D.date} · Azure D4as_v6 · 4 vCPU`;
+const prefersDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 $('theme-toggle').onclick = () => {
-  const cur = document.documentElement.dataset.theme;
+  const cur = document.documentElement.dataset.theme || (prefersDark() ? 'dark' : 'light');
   document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
   renderCharts();
 };
